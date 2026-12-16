@@ -1,6 +1,6 @@
 ## 2.4.3.0
 * Add regex filter mode
-* Move keyboard focus to the search box when entering the visual, without breaking IME input (e.g. Japanese) or pointer focus on other controls
+* Keep 2.2.10.0 focus behavior: keyboard focus moves to the search box when entering the visual (IME-safe, pointer focus is kept), and Tab from the last control returns to the search box
 
 ## 2.4.2.0
 * Enable multi selection and exclude button by default

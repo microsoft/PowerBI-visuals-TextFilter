@@ -160,6 +160,23 @@ export class Visual implements IVisual {
       }
     });
 
+    // focus input after the last control (clear button, or filter mode select when it is shown)
+    const focusSearchBoxOnTab = (event: KeyboardEvent) => {
+      if (event.key === "Tab" && !event.shiftKey) {
+        event.preventDefault();
+        this.searchBox.node()?.focus();
+        event.stopPropagation();
+      }
+    };
+
+    this.clearButton.on("keydown", (event: KeyboardEvent) => {
+      if (!this.formattingSettings?.filter?.showFilterModeButton?.value) {
+        focusSearchBoxOnTab(event);
+      }
+    });
+
+    this.filterMode.on("keydown", focusSearchBoxOnTab);
+
     this.searchBox.on("keydown", (event) => {
       if (event.key === "Enter") {
         this.performSearch(this.searchBox.property("value"));
