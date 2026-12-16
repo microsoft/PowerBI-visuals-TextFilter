@@ -1,7 +1,7 @@
 {
   "visual": {
     "name": "textFilter",
-    "displayName": "Text Search",
+    "displayName": "Text Filter",
     "guid": "textFilter25A4896A83E0487089E2B90C9AE57C8A",
     "visualClassName": "Visual",
     "version": "2.4.3.0",
