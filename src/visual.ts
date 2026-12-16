@@ -141,6 +141,25 @@ export class Visual implements IVisual {
       });
     });
 
+    // custom visuals require 2 tabs to get to the first focusable element (by design)
+    // event listener below is designed to overcome this limitation
+    window.addEventListener("focus", (event) => {
+      // focus entered from the parent window
+      if (event.target === window) {
+        // Defer: moving focus synchronously inside the window focus event leaves the
+        // Windows IME (TSF) detached from the input in Chromium, so IME languages
+        // (e.g. Japanese) type raw Latin characters until focus changes again.
+        requestAnimationFrame(() => {
+          // Only redirect when focus landed on the frame itself (keyboard / a11y entry),
+          // not when the user clicked the input, the buttons or the filter mode select.
+          const active = document.activeElement;
+          if (!active || active === document.body) {
+            this.searchBox.node()?.focus();
+          }
+        });
+      }
+    });
+
     this.searchBox.on("keydown", (event) => {
       if (event.key === "Enter") {
         this.performSearch(this.searchBox.property("value"));

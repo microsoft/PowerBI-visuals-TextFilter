@@ -1,5 +1,6 @@
 ## 2.4.3.0
 * Add regex filter mode
+* Move keyboard focus to the search box when entering the visual, without breaking IME input (e.g. Japanese) or pointer focus on other controls
 
 ## 2.4.2.0
 * Enable multi selection and exclude button by default
