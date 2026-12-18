@@ -1,11 +1,12 @@
 {
   "name": "@microsoft/text-filter",
-  "version": "2.2.10.0",
+  "version": "2.4.3.0",
   "private": true,
   "scripts": {
     "pbiviz": "pbiviz",
     "start": "pbiviz start",
     "package": "pbiviz package",
+    "test": "tsc -p . --module commonjs --outDir .tmp/tests && node --test test/searchFilter.test.cjs",
     "lint": "npm run eslint",
     "eslint": "npx eslint . --ext .js,.jsx,.ts,.tsx"
   },
@@ -23,6 +24,7 @@
     "d3-selection": "^3.0.0",
     "powerbi-models": "^1.7.0",
     "powerbi-visuals-api": "~5.3.0",
-    "powerbi-visuals-utils-formattingmodel": "^5.0.1"
+    "powerbi-visuals-utils-formattingmodel": "^5.0.1",
+    "re2js": "2.0.2"
   }
 }

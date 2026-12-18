@@ -1,5 +1,18 @@
 # Text Filter PowerBI Visual
 
+By default, searching `York` matches both `York` and `New York`. Existing reports
+keep their saved Contains filters. To opt in to regular expressions, turn on
+**Filter > Regex string** in the visual's Format pane, then submit a search.
+For example, `^New` matches `New York` but not `York`. Changing the setting
+doesn't replace an applied filter until you submit a new search.
+
+Regex uses case-sensitive RE2 syntax (no lookaround or backreferences). It
+matches text values in the current filter context and applies the matching
+values as a list, not a live expression against the model. Submit the search
+again to include newly added values. Incomplete data, 30,000 or more values,
+non-text columns, and invalid patterns leave the previous filter unchanged
+and show a warning. Clear removes the search in either mode.
+
 # Contributing
 
 This project welcomes contributions and suggestions.  Most contributions require you to agree to a

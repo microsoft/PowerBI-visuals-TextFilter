@@ -33,7 +33,7 @@ import IVisual = powerbi.extensibility.visual.IVisual;
 import IVisualEventService = powerbi.extensibility.IVisualEventService;
 import ILocalizationManager = powerbi.extensibility.ILocalizationManager;
 import FilterAction = powerbi.FilterAction;
-import { IAdvancedFilter, AdvancedFilter } from "powerbi-models";
+import { savedSearchText, searchFilter } from "./searchFilter";
 
 import { Selection as d3Selection, select as d3Select } from "d3-selection";
 
@@ -55,6 +55,8 @@ export class Visual implements IVisual {
   private searchButton: d3Selection<HTMLButtonElement, any, any, any>;
   private clearButton: d3Selection<HTMLButtonElement, any, any, any>;
   private column: powerbi.DataViewMetadataColumn;
+  private dataView: powerbi.DataView;
+  private regexPattern: string;
   private host: powerbi.extensibility.visual.IVisualHost;
   private events: IVisualEventService;
   private formattingSettingsService: FormattingSettingsService;
@@ -166,7 +168,10 @@ export class Visual implements IVisual {
   public update(options: VisualUpdateOptions) {
     this.events.renderingStarted(options);
     this.formattingSettings = this.formattingSettingsService.populateFormattingSettingsModel(TextFilterSettingsModel, options.dataViews);
-    const metadata = options.dataViews && options.dataViews[0] && options.dataViews[0].metadata;
+    this.dataView = options.dataViews?.[0];
+    const metadata = this.dataView?.metadata;
+    const pattern = metadata?.objects?.general?.regexPattern;
+    this.regexPattern = typeof pattern === "string" ? pattern : "";
     const newColumn = metadata && metadata.columns && metadata.columns[0];
     let searchText = "";
     this.updateUiSizing();
@@ -177,7 +182,7 @@ export class Visual implements IVisual {
 
       // Well, it hasn't changed, then lets try to load the existing search text.
     } else if (options?.jsonFilters?.length > 0) {
-      searchText = `${(<IAdvancedFilter[]>options.jsonFilters).map((f) => f.conditions.map((c) => c.value)).join(" ")}`;
+      searchText = savedSearchText(options.jsonFilters, this.regexPattern);
     }
 
     this.searchBox.property("value", searchText);
@@ -223,26 +228,24 @@ export class Visual implements IVisual {
    */
   public performSearch(text: string) {
     if (this.column) {
-      const isBlank = ((text || "") + "").match(/^\s*$/);
       const target = {
         table: this.column.queryName.substr(0, this.column.queryName.indexOf(".")),
         column: this.column.queryName.substr(this.column.queryName.indexOf(".") + 1)
       };
 
-      let filter: any = null;
-      let action = FilterAction.remove;
-      if (!isBlank) {
-        filter = new AdvancedFilter(
-          target,
-          "And",
-          {
-            operator: "Contains",
-            value: text
-          }
-        );
-        action = FilterAction.merge;
+      const useRegex = this.formattingSettings.search.useRegex.value;
+      const result = searchFilter(target, text, useRegex, this.dataView);
+      if ("warning" in result) {
+        this.host.displayWarningIcon(this.localizationManager.getDisplayName("Visual_Filter_Regex"),
+          this.localizationManager.getDisplayName(result.warning));
+        return;
       }
-      this.host.applyJsonFilter(filter, "general", "filter", action);
+      this.host.applyJsonFilter(result.filter, "general", "filter", result.filter ? FilterAction.merge : FilterAction.remove);
+      const pattern = useRegex && result.filter ? text : "";
+      if (pattern !== this.regexPattern) {
+        this.regexPattern = pattern;
+        this.host.persistProperties({ merge: [{ objectName: "general", selector: null, properties: { regexPattern: pattern } }] });
+      }
     }
     this.searchBox.property("value", text);
   }

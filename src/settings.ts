@@ -31,7 +31,8 @@ import { Card, ColorPicker, FontControl, FontPicker, Model, NumUpDown, Slice, To
 
 export class TextFilterSettingsModel extends Model {
     textBox = new TextBoxSettingsCard();
-    cards: Card[] = [this.textBox];
+    search = new SearchSettingsCard();
+    cards: Card[] = [this.textBox, this.search];
 
     // we don't need color picker for border color if the border is disabled
     public removeBorderColor() {
@@ -40,6 +41,17 @@ export class TextFilterSettingsModel extends Model {
 }
 
 
+
+class SearchSettingsCard extends Card {
+    name = "search";
+    displayNameKey = "Visual_Filter";
+    useRegex = new ToggleSwitch({
+        name: "useRegex",
+        displayNameKey: "Visual_Filter_Regex",
+        value: false
+    });
+    slices: Slice[] = [this.useRegex];
+}
 
 class TextBoxSettingsCard extends Card {
 

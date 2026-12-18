@@ -14,6 +14,16 @@
           "type": {
             "filter": true
           }
+        },
+        "regexPattern": {
+          "type": { "text": true }
+        }
+      }
+    },
+    "search": {
+      "properties": {
+        "useRegex": {
+          "type": { "bool": true }
         }
       }
     },
@@ -65,7 +75,7 @@
             "in": "field"
           },
           "dataReductionAlgorithm": {
-            "top": {
+            "window": {
               "count": 30000
             }
           }

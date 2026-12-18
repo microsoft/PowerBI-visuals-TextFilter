@@ -7,6 +7,9 @@
       "sourceMap": true,
       "outDir": "./.tmp/build/",
       "moduleResolution": "node",
+      "paths": {
+          "powerbi-visuals-api": ["./node_modules/powerbi-visuals-api"]
+      },
       "declaration": true,
       "lib": [
           "es2015",
